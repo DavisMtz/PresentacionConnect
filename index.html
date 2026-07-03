@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect · Manual de Capacitación — El Puerto de Liverpool</title>
+<script src="gsap.min.js"></script>
+<style>
+  :root{
+    --pink:      #E4007C;
+    --pink-hot:  #FF2E9A;
+    --pink-soft: #FCE4F1;
+    --pink-dark: #A80560;
+    --plum:      #4C1D4B;
+    --plum-2:    #6B2E68;
+    --ink:       #2B1226;
+    --gray:      #6E5A69;
+    --paper:     #FFF8FC;
+    --card:      #FFFFFF;
+    --teal:      #009E97;
+    --teal-soft: #DDF5F3;
+    --amber:     #E88A00;
+    --amber-soft:#FDEFD8;
+    --lav:       #EDE4F2;
+    --line:      #F0D9E7;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    background: radial-gradient(1200px 800px at 70% -10%, #2E0F2B 0%, #1A0817 55%, #12050F 100%);
+    font-family: "Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ══════════ Escenario 16:9 ══════════ */
+  #stage{
+    position:absolute; top:50%; left:50%;
+    width:1280px; height:720px;
+    transform:translate(-50%,-50%);
+    transform-origin:center center;
+    background:var(--paper);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 40px 120px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+  }
+
+  /* Fondos vivos */
+  .blob{ position:absolute; border-radius:50%; filter:blur(70px); opacity:.5; pointer-events:none; }
+  #blob1{ width:520px; height:520px; background:#FBD3E8; top:-200px; right:-140px; }
+  #blob2{ width:460px; height:460px; background:#E4D8F2; bottom:-220px; left:-160px; }
+  #blob3{ width:300px; height:300px; background:#D2F0EC; top:40%; left:60%; opacity:.4; }
+
+  /* Marca de agua Liverpool */
+  .brandbar{
+    position:absolute; top:0; left:0; right:0; height:56px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 34px; z-index:40; pointer-events:none;
+  }
+  .brand-connect{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width:26px; height:26px; border-radius:7px;
+    background:conic-gradient(from 210deg, var(--pink), var(--plum-2), var(--amber), var(--pink));
+    box-shadow:0 4px 12px rgba(228,0,124,.35);
+  }
+  .brand-connect b{ font-size:15px; color:var(--ink); letter-spacing:.4px; }
+  .brand-connect span{ display:block; font-size:10px; color:var(--pink); font-weight:600; letter-spacing:.3px; }
+  .brand-liverpool{
+    font-size:19px; font-weight:800; color:var(--pink);
+    font-family:Georgia,"Times New Roman",serif; font-style:italic; letter-spacing:.2px;
+  }
+
+  /* ══════════ Diapositivas ══════════ */
+  .slide{
+    position:absolute; inset:0; padding:74px 76px 88px;
+    display:none; flex-direction:column; z-index:10;
+  }
+  .slide.active{ display:flex; }
+  .kicker{
+    font-size:12.5px; font-weight:800; letter-spacing:2.6px; text-transform:uppercase;
+    color:var(--pink); margin-bottom:10px; display:flex; align-items:center; gap:10px;
+  }
+  .kicker::before{ content:""; width:26px; height:3px; border-radius:2px; background:var(--pink); display:inline-block; }
+  h1{ font-size:52px; line-height:1.06; color:var(--ink); font-weight:800; letter-spacing:-.5px; }
+  h2{ font-size:35px; line-height:1.1; color:var(--ink); font-weight:800; letter-spacing:-.4px; margin-bottom:20px; }
+  h2 em{ font-style:normal; color:var(--pink); }
+  .lead{ font-size:17px; color:var(--gray); line-height:1.55; max-width:880px; }
+  .lead b, .card li b, .flow-step b, .miniquote b{ color:var(--ink); }
+
+  /* Tarjetas y grids */
+  .grid{ display:grid; gap:16px; flex:1; min-height:0; align-content:start; }
+  .cols-2{ grid-template-columns:1fr 1fr; }
+  .cols-3{ grid-template-columns:1fr 1fr 1fr; }
+  .cols-4{ grid-template-columns:repeat(4,1fr); }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:18px 20px; box-shadow:0 8px 24px rgba(76,29,75,.06);
+  }
+  .card h3{
+    font-size:15.5px; color:var(--plum); font-weight:800; margin-bottom:10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .card .ico{
+    width:30px; height:30px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center;
+    background:var(--pink-soft); font-size:15px; flex:none;
+  }
+  .card ul{ list-style:none; }
+  .card li{
+    font-size:13.5px; color:var(--gray); line-height:1.45; padding:4.5px 0 4.5px 18px; position:relative;
+  }
+  .card li::before{
+    content:""; position:absolute; left:2px; top:12px; width:7px; height:7px; border-radius:50%;
+    background:var(--pink); opacity:.75;
+  }
+  .card.teal li::before{ background:var(--teal); }
+  .card.amber li::before{ background:var(--amber); }
+  .card.plum li::before{ background:var(--plum-2); }
+
+  /* Chips / badges */
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase;
+    padding:4px 12px; border-radius:999px;
+  }
+  .chip.new{ background:var(--teal-soft); color:var(--teal); }
+  .chip.cambio{ background:var(--amber-soft); color:var(--amber); }
+  .chip.out{ background:#FDE3E3; color:#C43D3D; }
+  .chip.pink{ background:var(--pink-soft); color:var(--pink); }
+
+  .tagrow{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .pill{
+    font-size:12.5px; font-weight:700; color:var(--plum);
+    background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 14px;
+    box-shadow:0 3px 10px rgba(76,29,75,.05);
+  }
+  .pill.on{ background:var(--pink); border-color:var(--pink); color:#fff; }
+
+  /* Flujos numerados */
+  .flow{ display:grid; gap:12px; }
+  .flow-step{
+    display:flex; gap:14px; align-items:flex-start;
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:13px 16px;
+    box-shadow:0 6px 18px rgba(76,29,75,.05);
+  }
+  .flow-step .n{
+    flex:none; width:28px; height:28px; border-radius:50%;
+    background:linear-gradient(135deg,var(--pink),var(--pink-hot));
+    color:#fff; font-weight:800; font-size:13px;
+    display:flex; align-items:center; justify-content:center; margin-top:1px;
+    box-shadow:0 5px 12px rgba(228,0,124,.35);
+  }
+  .flow-step p{ font-size:13.5px; color:var(--gray); line-height:1.45; }
+
+  /* Comparativa As-Is / To-Be */
+  .versus{ display:grid; grid-template-columns:1fr 1fr; gap:16px; flex:1; align-content:start; }
+  .vcard{ border-radius:16px; padding:18px 20px; }
+  .vcard.asis{ background:#F5EFF3; border:1px dashed #D9C4D4; }
+  .vcard.tobe{ background:linear-gradient(160deg,#FFF0F8, #FFE3F1); border:1px solid #F6BFDE; }
+  .vcard h3{ font-size:14px; letter-spacing:1.6px; text-transform:uppercase; margin-bottom:10px; font-weight:800; }
+  .vcard.asis h3{ color:#8A7185; }
+  .vcard.tobe h3{ color:var(--pink); }
+  .vcard p, .vcard li{ font-size:13.5px; color:var(--gray); line-height:1.5; }
+  .vcard ul{ list-style:none; }
+  .vcard li{ padding:4px 0 4px 16px; position:relative; }
+  .vcard li::before{ content:""; position:absolute; left:0; top:11px; width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.5; }
+
+  /* Divisores de sección */
+  .divider{ align-items:center; justify-content:center; text-align:center; }
+  .divider .halo{
+    width:270px; height:270px; border-radius:50%; position:relative;
+    background:radial-gradient(circle at 35% 30%, #FFE9F5, #F9D0E7);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:34px;
+    box-shadow:0 30px 70px rgba(228,0,124,.22), inset 0 0 0 1px rgba(255,255,255,.7);
+  }
+  .divider .halo .ring{
+    position:absolute; inset:-22px; border-radius:50%;
+    border:2px dashed rgba(228,0,124,.4);
+  }
+  .divider .halo .emoji{ font-size:104px; filter:drop-shadow(0 12px 22px rgba(76,29,75,.25)); }
+  .divider h2{ font-size:54px; margin-bottom:12px; }
+  .divider .lead{ margin:0 auto; max-width:640px; }
+  .divider .idx{
+    font-size:13px; letter-spacing:3px; font-weight:800; color:var(--pink);
+    text-transform:uppercase; margin-bottom:14px;
+  }
+
+  /* Portada */
+  .cover{ justify-content:center; }
+  .cover .kicker::before{ display:none; }
+  .cover h1 .rosa{ color:var(--pink); }
+  .cover .sub{ font-size:21px; color:var(--gray); margin-top:18px; }
+  .cover .meta{ display:flex; gap:12px; margin-top:34px; flex-wrap:wrap; }
+  .cover .credit{ position:absolute; bottom:96px; left:76px; font-size:12.5px; color:#A38A9C; }
+  .cover-art{
+    position:absolute; right:-40px; top:50%; transform:translateY(-50%);
+    width:520px; height:520px; pointer-events:none;
+  }
+  .cover-art .disc{
+    position:absolute; border-radius:50%;
+  }
+  .d1{ inset:0;   background:conic-gradient(from 120deg, #FFD9EC, #F3E3F7, #D9F2EE, #FFD9EC); opacity:.9; }
+  .d2{ inset:52px; background:var(--paper); box-shadow:inset 0 0 0 1px var(--line); }
+  .d3{ inset:104px; background:linear-gradient(150deg,var(--pink) 0%, var(--plum-2) 90%); display:flex; align-items:center; justify-content:center; box-shadow:0 30px 60px rgba(228,0,124,.35); }
+  .d3 span{ font-size:120px; }
+  .orb{ position:absolute; border-radius:50%; }
+  .o1{ width:34px; height:34px; background:var(--amber); top:52px; left:70px; opacity:.85; }
+  .o2{ width:20px; height:20px; background:var(--teal);  bottom:96px; left:34px; }
+  .o3{ width:26px; height:26px; background:var(--pink-hot); bottom:30px; right:120px; }
+
+  /* Tabla alcance */
+  .scope{ display:grid; grid-template-columns:150px 1fr 1fr; gap:10px; flex:1; align-content:start; font-size:13px; }
+  .scope .sh{
+    font-weight:800; font-size:13px; letter-spacing:1.2px; text-transform:uppercase;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    border-radius:12px; padding:10px;
+  }
+  .scope .sh.in{ background:var(--teal-soft); color:var(--teal); }
+  .scope .sh.outh{ background:#FDE3E3; color:#C43D3D; }
+  .scope .rowlab{
+    background:var(--plum); color:#fff; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13px; padding:10px; text-align:center;
+  }
+  .scope .cell{
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px;
+    color:var(--gray); line-height:1.5; display:flex; align-items:center; flex-wrap:wrap; gap:6px;
+  }
+  .scope .cell .tk{
+    background:var(--pink-soft); color:var(--pink-dark); font-weight:600; font-size:12px;
+    border-radius:8px; padding:3px 9px;
+  }
+  .scope .cell.outc .tk{ background:#F6E8E8; color:#A05252; }
+  .scope .cell .dash{ color:#C9B3C2; font-weight:700; margin:auto; }
+
+  /* Diagrama ciclo del folio */
+  .cycle{ display:flex; flex-direction:column; align-items:center; gap:14px; flex:1; justify-content:center; }
+  .cycle-row{ display:flex; align-items:center; gap:18px; }
+  .state{
+    border-radius:14px; padding:14px 26px; font-weight:800; font-size:15.5px; color:#fff;
+    box-shadow:0 12px 26px rgba(76,29,75,.18); text-align:center;
+  }
+  .st-start{ background:linear-gradient(135deg,#33B58C,#1E9E77); }
+  .st-open{  background:linear-gradient(135deg,#3E8FD6,#2F6FB4); }
+  .st-idle{  background:linear-gradient(135deg,#F0A050,#E28430); }
+  .st-closed{background:linear-gradient(135deg,var(--plum-2),var(--plum)); padding:14px 90px; }
+  .arrow-lbl{ font-size:12px; color:var(--gray); text-align:center; line-height:1.3; }
+  .arr{ font-size:22px; color:var(--pink); font-weight:800; }
+
+  /* Cita / nota destacada */
+  .miniquote{
+    margin-top:auto; background:linear-gradient(135deg,#FFF3FA,#FDE8F3);
+    border-left:4px solid var(--pink); border-radius:12px; padding:13px 18px;
+    font-size:13.5px; color:var(--gray); line-height:1.5;
+  }
+
+  /* Gracias */
+  .thanks{ align-items:center; justify-content:center; text-align:center; }
+  .thanks h1{ font-size:96px; background:linear-gradient(100deg,var(--pink),var(--plum-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .thanks .lead{ margin-top:16px; }
+  .confetti{ position:absolute; width:12px; height:12px; border-radius:3px; pointer-events:none; opacity:0; }
+
+  /* ══════════ HUD ══════════ */
+  .hud{
+    position:absolute; bottom:0; left:0; right:0; height:52px; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 26px;
+  }
+  .hud-left{ display:flex; align-items:center; gap:14px; }
+  #sectionTag{
+    font-size:11px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase;
+    color:var(--plum-2); background:rgba(255,255,255,.75); border:1px solid var(--line);
+    padding:5px 13px; border-radius:999px; backdrop-filter:blur(4px);
+  }
+  .hud-right{ display:flex; align-items:center; gap:10px; }
+  #counter{ font-size:13px; font-weight:700; color:var(--gray); letter-spacing:1px; }
+  .navbtn{
+    width:36px; height:36px; border-radius:50%; border:1px solid var(--line);
+    background:rgba(255,255,255,.85); color:var(--plum); font-size:15px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all .18s ease;
+    backdrop-filter:blur(4px);
+  }
+  .navbtn:hover{ background:var(--pink); border-color:var(--pink); color:#fff; transform:translateY(-2px); box-shadow:0 8px 18px rgba(228,0,124,.35); }
+  #progressTrack{
+    position:absolute; bottom:0; left:0; right:0; height:5px; background:rgba(76,29,75,.08); z-index:60;
+  }
+  #progressBar{
+    height:100%; width:0%; border-radius:0 4px 4px 0;
+    background:linear-gradient(90deg,var(--pink),var(--pink-hot));
+    box-shadow:0 0 14px rgba(228,0,124,.6);
+  }
+
+  /* Ayuda */
+  #help{
+    position:absolute; inset:0; z-index:100; background:rgba(24,6,20,.82); backdrop-filter:blur(6px);
+    display:none; align-items:center; justify-content:center;
+  }
+  #help.open{ display:flex; }
+  .help-card{
+    background:#fff; border-radius:20px; padding:34px 44px; width:520px;
+    box-shadow:0 40px 100px rgba(0,0,0,.5);
+  }
+  .help-card h3{ font-size:22px; color:var(--ink); margin-bottom:18px; font-weight:800; }
+  .krow{ display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; color:var(--gray); }
+  .krow:last-child{ border-bottom:none; }
+  .keys{ display:flex; gap:6px; }
+  kbd{
+    background:var(--plum); color:#fff; border-radius:7px; padding:3px 10px; font-size:12px;
+    font-family:inherit; font-weight:700; box-shadow:0 3px 0 #331033;
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="blob" id="blob1"></div>
+  <div class="blob" id="blob2"></div>
+  <div class="blob" id="blob3"></div>
+
+  <div class="brandbar">
+    <div class="brand-connect">
+      <div class="brand-mark"></div>
+      <div><b>Connect</b><span>El Puerto de Liverpool</span></div>
+    </div>
+    <div class="brand-liverpool">El Puerto de Liverpool</div>
+  </div>
+
+  <!-- 1 · PORTADA -->
+  <section class="slide cover" data-section="Inicio">
+    <div class="cover-art" data-anim>
+      <div class="disc d1"></div><div class="disc d2"></div>
+      <div class="disc d3"><span>🎧</span></div>
+      <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    </div>
+    <div class="kicker" data-anim>Producto Digital · Octubre 2025</div>
+    <h1 data-anim style="max-width:640px">Manual de Capacitación<br><span class="rosa">CONNECT</span> <span style="font-size:30px;color:var(--gray);font-weight:600">(antes CSC)</span></h1>
+    <p class="sub" data-anim>Ventas por Teléfono · Nueva plataforma para asesores</p>
+    <div class="meta" data-anim>
+      <span class="pill on">El Puerto de Liverpool</span>
+      <span class="pill">Implementación Connect</span>
+      <span class="pill">Decommission ATG</span>
+    </div>
+    <div class="credit" data-anim>Elaboró: María del Mar Susano · Business Analyst · Producto Digital</div>
+  </section>
+
+  <!-- 2 · OBJETIVO -->
+  <section class="slide" data-section="Introducción">
+    <div class="kicker" data-anim>Objetivo</div>
+    <h2 data-anim>Una herramienta pensada para <em>el asesor</em></h2>
+    <p class="lead" data-anim style="font-size:20px; max-width:760px; margin-top:8px">
+      Implementar la nueva plataforma <b style="color:var(--pink)">Connect</b> para <b>modernizar y optimizar la
+      gestión de ventas y atención al cliente</b>, proporcionando a los asesores una herramienta más
+      <b>intuitiva, visual y eficiente</b> que mejore su experiencia de usuario y productividad.
+    </p>
+    <div class="grid cols-3" style="margin-top:34px; flex:none">
+      <div class="card" data-anim><h3><span class="ico">✨</span>Intuitiva</h3><ul><li>Diseño centrado en el usuario, con la vista del e‑commerce que ya conoce el cliente.</li></ul></div>
+      <div class="card" data-anim><h3><span class="ico">👁️</span>Visual</h3><ul><li>El asesor ve el sitio de Liverpool o Suburbia ajustado a su perfil de trabajo.</li></ul></div>
+      <div class="card" data-anim><h3><span class="ico">⚡</span>Eficiente</h3><ul><li>Menos pasos, flujos unificados y todo el checkout en una sola página.</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 3 · DECOMMISSION ATG -->
+  <section class="slide" data-section="Introducción">
+    <div class="kicker" data-anim>Implementación Connect · Decommission ATG</div>
+    <h2 data-anim>¿Qué es <em>Decommission ATG</em>?</h2>
+    <div class="versus" style="margin-top:6px">
+      <div class="vcard asis" data-anim>
+        <h3>Hoy · Oracle ATG</h3>
+        <p style="font-size:15px">La plataforma <b>Oracle ATG Web Commerce</b> soporta la operación, incluyendo <b>CSC</b> (Customer Service Center) como herramienta de Ventas por Teléfono.</p>
+        <div style="font-size:64px; text-align:center; margin-top:26px">🏚️</div>
+      </div>
+      <div class="vcard tobe" data-anim>
+        <h3>Mañana · Commerce Tools</h3>
+        <p style="font-size:15px">El <b>reemplazo de Oracle ATG</b> por un conjunto de herramientas llamadas <b>Commerce Tools</b>. Este cambio estratégico incluye la <b>sustitución de CSC</b> por la nueva plataforma <b style="color:var(--pink)">Connect</b>.</p>
+        <div style="font-size:64px; text-align:center; margin-top:26px">🚀</div>
+      </div>
+    </div>
+    <div class="miniquote" data-anim>💡 <b>CSC → Connect:</b> misma misión —ventas por teléfono y atención al cliente— con tecnología moderna y una experiencia renovada para el asesor.</div>
+  </section>
+
+  <!-- 4 · QUÉ ES CONNECT -->
+  <section class="slide" data-section="Introducción">
+    <div class="kicker" data-anim>Implementación Connect</div>
+    <h2 data-anim>¿Qué es <em>Connect</em>?</h2>
+    <p class="lead" data-anim><b>Connect</b> (antes CSC, Customer Service Center) es la <b>plataforma usada por los asesores</b> para gestionar
+      <b>ventas por teléfono</b> y <b>atención al cliente</b>: cancelaciones online, modificación de datos y más.</p>
+    <div class="versus" style="margin-top:18px">
+      <div class="vcard asis" data-anim>
+        <h3>As Is — CSC</h3>
+        <ul>
+          <li>Interfaz técnica de formularios y tablas.</li>
+          <li>Vista alejada de lo que ve el cliente.</li>
+          <li>Flujos con múltiples pantallas y pasos.</li>
+        </ul>
+      </div>
+      <div class="vcard tobe" data-anim>
+        <h3>To Be — Connect</h3>
+        <ul>
+          <li><b>Diseño más intuitivo</b> y centrado en el usuario.</li>
+          <li><b>Visualización del e‑commerce</b> de Liverpool o Suburbia ajustada al perfil del asesor.</li>
+          <li>Experiencia <b>más amigable para los asesores</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · ALCANCE -->
+  <section class="slide" data-section="Introducción">
+    <div class="kicker" data-anim>Implementación Connect</div>
+    <h2 data-anim>Alcance de la implementación</h2>
+    <div class="scope">
+      <div data-anim></div>
+      <div class="sh in" data-anim>✅ Incluido</div>
+      <div class="sh outh" data-anim>❌ Fuera de alcance</div>
+
+      <div class="rowlab" data-anim>Canal</div>
+      <div class="cell" data-anim><span class="tk">WEB 🖥️</span></div>
+      <div class="cell outc" data-anim><span class="dash">—</span></div>
+
+      <div class="rowlab" data-anim>Módulos</div>
+      <div class="cell" data-anim>
+        <span class="tk">Login</span><span class="tk">Browsing</span><span class="tk">Check Out</span>
+        <span class="tk">Trazabilidad</span><span class="tk">Cancelaciones</span><span class="tk">Post‑Venta</span>
+      </div>
+      <div class="cell outc" data-anim>
+        <span class="tk">Confirmaciones</span><span class="tk">Crédito</span><span class="tk">SOME</span>
+        <span class="tk">Centro de servicios</span><span class="tk">Atención al cliente</span><span class="tk">Proveedores</span>
+      </div>
+
+      <div class="rowlab" data-anim>Clientes</div>
+      <div class="cell" data-anim><span class="tk">Login 👤</span><span class="tk">Guest 🕶️</span></div>
+      <div class="cell outc" data-anim><span class="dash">—</span></div>
+
+      <div class="rowlab" data-anim>Métodos de pago</div>
+      <div class="cell" data-anim>
+        <span class="tk">Tarjetas internas</span><span class="tk">Tarjetas externas</span><span class="tk">Corporativo</span>
+        <span class="tk">Monedero digital</span><span class="tk">Efectivo y transferencias</span><span class="tk">Vales de despensa</span>
+        <span class="tk">SPEI</span><span class="tk">Openpay</span><span class="tk">Puntos BBVA</span>
+      </div>
+      <div class="cell outc" data-anim><span class="tk">PayPal</span><span class="tk">3DS</span></div>
+    </div>
+  </section>
+
+  <!-- 6 · NUEVAS FUNCIONES -->
+  <section class="slide" data-section="Introducción">
+    <div class="kicker" data-anim>Módulos generales</div>
+    <h2 data-anim>Nuevas funciones <span class="chip new" style="vertical-align:middle; margin-left:8px">New</span></h2>
+    <div class="grid cols-3">
+      <div class="card teal" data-anim>
+        <h3><span class="ico">🎧</span>Asesores</h3>
+        <ul>
+          <li><b>Recuperación de contraseña</b> de Connect.</li>
+          <li><b>Menú lateral dinámico.</b></li>
+          <li>Opción para <b>iniciar atención al cliente</b>.</li>
+          <li>Opción para <b>inicio como Anónimo</b>.</li>
+          <li><b>Panel del Agente flotante.</b></li>
+          <li>Módulo de <b>alta de agentes</b>.</li>
+          <li>Opción para <b>retomar folios</b>.</li>
+          <li>Ver el <b>último carrito armado</b>.</li>
+        </ul>
+      </div>
+      <div class="card teal" data-anim>
+        <h3><span class="ico">🛒</span>Check Out</h3>
+        <ul>
+          <li>Opción para <b>iniciar IVR</b>.</li>
+          <li>Vista de <b>Check Out para agentes</b>.</li>
+          <li>Las <b>direcciones de entrega se precargan</b>.</li>
+          <li><b>Carrito unificado.</b></li>
+        </ul>
+      </div>
+      <div class="card teal" data-anim>
+        <h3><span class="ico">📦</span>Post‑Venta</h3>
+        <ul>
+          <li><b>Alerta de cierre de folio</b> en Thank You Page.</li>
+          <li><b>Acceso directo</b> para finalizar atención.</li>
+          <li>Nuevas opciones en <b>cancelaciones masivas “Servicios”</b> (proyectos Red de Carga).</li>
+          <li>Función de <b>arrastrar y soltar archivos</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · CAMBIOS Y ELIMINACIONES -->
+  <section class="slide" data-section="Introducción">
+    <div class="kicker" data-anim>Módulos generales</div>
+    <h2 data-anim>Funcionalidades cambiadas o eliminadas <span class="chip cambio" style="vertical-align:middle; margin-left:8px">Cambio</span></h2>
+    <div class="grid cols-4">
+      <div class="card amber" data-anim>
+        <h3><span class="ico">🔐</span>Login</h3>
+        <ul><li><b>Se elimina</b> el campo Número de extensión.</li></ul>
+      </div>
+      <div class="card amber" data-anim>
+        <h3><span class="ico">🛍️</span>Browsing</h3>
+        <ul>
+          <li><b>Eliminadas:</b> tabs Cliente / Orden / Productos / Caso, teléfonos con lada, nueva búsqueda, crear cliente y tabs de búsqueda por SKU / vendedor.</li>
+          <li><b>Cambiadas:</b> promociones desde PDP, inventario en tienda física, “Recoger en Tienda” → <b>Click & Collect</b>, características del producto.</li>
+        </ul>
+      </div>
+      <div class="card amber" data-anim>
+        <h3><span class="ico">🛒</span>Check Out</h3>
+        <ul>
+          <li><b>Eliminada:</b> opción “Cambiar Cliente”.</li>
+          <li>Carrito → <b>Mi Bolsa</b>.</li>
+          <li>Cupones se mueven a <b>Check Out</b>.</li>
+          <li>El abono se ve por la <b>promoción del producto</b>.</li>
+        </ul>
+      </div>
+      <div class="card amber" data-anim>
+        <h3><span class="ico">📦</span>Post‑Venta</h3>
+        <ul>
+          <li><b>Eliminados:</b> paneles disponibles y segundo login para cancelaciones.</li>
+          <li>Trazabilidad ahora en <b>Mis Compras</b>.</li>
+          <li>Cambio visual del <b>módulo de cancelaciones</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · DIVIDER LOGIN -->
+  <section class="slide divider" data-section="Login">
+    <div class="idx" data-anim>Módulo 01</div>
+    <div class="halo" data-anim><div class="ring"></div><div class="emoji">🔐</div></div>
+    <h2 data-anim>Login</h2>
+    <p class="lead" data-anim>Nueva pantalla de inicio de sesión y recuperación de contraseña autogestionada.</p>
+  </section>
+
+  <!-- 9 · LOGIN CAMBIOS -->
+  <section class="slide" data-section="Login">
+    <div class="kicker" data-anim>Login · Cambios</div>
+    <h2 data-anim>Inicio de sesión renovado</h2>
+    <div class="versus" style="margin-top:4px">
+      <div class="vcard asis" data-anim>
+        <h3>As Is — CSC 11.3.2</h3>
+        <ul>
+          <li>Nombre de usuario</li>
+          <li><b>Número de extensión</b> ← se elimina</li>
+          <li>Contraseña</li>
+          <li>Sin recuperación de contraseña.</li>
+        </ul>
+      </div>
+      <div class="vcard tobe" data-anim>
+        <h3>To Be — Contact Center</h3>
+        <ul>
+          <li><b>①</b> Descripción corta de lo que se puede hacer en la plataforma: <i>“Realiza ventas y cancelaciones por teléfono”</i>.</li>
+          <li><b>②</b> Solo se utilizan <b>nombre de usuario y contraseña</b>.</li>
+          <li><b>③</b> Enlace <b>“¿Olvidaste tu contraseña?”</b> — el propio asesor puede establecer una nueva.</li>
+          <li><b>④</b> El repositorio de usuarios <b>migra de ATG a Auth0</b>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="miniquote" data-anim>🔑 Menos campos, más autonomía: el asesor ya no depende de nadie para recuperar su acceso.</div>
+  </section>
+
+  <!-- 10 · RECUPERACIÓN DE CONTRASEÑA -->
+  <section class="slide" data-section="Login">
+    <div class="kicker" data-anim>Login · Recuperación de contraseña <span class="chip new">New</span></div>
+    <h2 data-anim>Flujo de recuperación en 5 pasos</h2>
+    <div class="flow" style="max-width:960px">
+      <div class="flow-step" data-anim><div class="n">1</div><p><b>Solicitud:</b> al dar clic en “¿Olvidaste tu contraseña?”, el asesor ingresa su <b>correo organizacional</b> y presiona <b>“Continuar”</b>.</p></div>
+      <div class="flow-step" data-anim><div class="n">2</div><p><b>Confirmación:</b> el sistema notifica en pantalla que el <b>correo de recuperación fue enviado</b> con éxito.</p></div>
+      <div class="flow-step" data-anim><div class="n">3</div><p><b>Correo:</b> el agente recibe un email con el <b>enlace “Restaurar contraseña”</b> para iniciar el cambio.</p></div>
+      <div class="flow-step" data-anim><div class="n">4</div><p><b>Nueva contraseña:</b> ingresa y confirma siguiendo las reglas — <b>8 caracteres, una mayúscula (A‑Z), una minúscula (a‑z) y un número (0‑9)</b>.</p></div>
+      <div class="flow-step" data-anim><div class="n">5</div><p><b>Éxito:</b> el sistema confirma con la notificación <b>“Restauraste tu contraseña”</b>.</p></div>
+    </div>
+  </section>
+
+  <!-- 11 · DIVIDER BROWSING -->
+  <section class="slide divider" data-section="Browsing">
+    <div class="idx" data-anim>Módulo 02</div>
+    <div class="halo" data-anim><div class="ring"></div><div class="emoji">🛍️</div></div>
+    <h2 data-anim>Browsing</h2>
+    <p class="lead" data-anim>Búsqueda de clientes, impersonation, tienda favorita, PLP y PDP con la vista real del e‑commerce.</p>
+  </section>
+
+  <!-- 12 · BÚSQUEDA DE CLIENTES -->
+  <section class="slide" data-section="Browsing">
+    <div class="kicker" data-anim>Browsing · Búsqueda de clientes</div>
+    <h2 data-anim>Buscar clientes, ahora más simple</h2>
+    <div class="versus" style="margin-top:2px">
+      <div class="vcard asis" data-anim>
+        <h3>Se elimina ✂️</h3>
+        <ul>
+          <li>Menús desplegables del encabezado.</li>
+          <li>Campos “Tel. Oficina con Lada” y “Tel. Particular con Lada”.</li>
+          <li>Enlaces “Nueva búsqueda” y “Crear cliente” — las nuevas cuentas se crean en el <b>módulo de venta de e‑commerce</b>.</li>
+        </ul>
+      </div>
+      <div class="vcard tobe" data-anim>
+        <h3>Llega nuevo <span class="chip new">New</span></h3>
+        <ul>
+          <li><b>Menú lateral</b> con “Inicio” y “Folios” (opciones según el rol del agente).</li>
+          <li>Se muestra el <b>rol del asesor logueado</b>.</li>
+          <li>Opción para <b>“Iniciar como anónimo”</b>.</li>
+          <li>Componentes de <b>fecha y hora</b> en datos generales.</li>
+          <li>Resultados en <b>tabla</b> con fecha de nacimiento y fecha de registro en e‑commerce.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 · INICIO DE ATENCIÓN -->
+  <section class="slide" data-section="Browsing">
+    <div class="kicker" data-anim>Browsing · Inicio de atención al cliente <span class="chip new">New</span></div>
+    <h2 data-anim>Iniciar atención e <em>Impersonation</em></h2>
+    <div class="grid cols-2" style="margin-top:4px">
+      <div class="card" data-anim>
+        <h3><span class="ico">▶️</span>Iniciar atención</h3>
+        <ul>
+          <li>Al hacer clic en <b>“Iniciar Atención”</b>, el agente <b>toma el control de la sesión del cliente</b> en el e‑commerce.</li>
+          <li>Puede navegar y ver el sitio <b>exactamente como lo hace el cliente</b>.</li>
+        </ul>
+      </div>
+      <div class="card plum" data-anim>
+        <h3><span class="ico">🎭</span>¿Qué es Impersonation?</h3>
+        <ul>
+          <li>Proceso o técnica donde un agente <b>asume la identidad y los permisos de un cliente en e‑commerce</b> para realizar una acción específica.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="miniquote" data-anim>🔄 Todo lo que el <b>agente</b> agrega en Impersonation, el <b>cliente lo ve al instante</b> en su app o en la web — y viceversa: la bolsa <b>“Mi Bolsa”</b> se sincroniza entre agente, web, desktop y Pocket App.</div>
+  </section>
+
+  <!-- 14 · TIENDA FAVORITA -->
+  <section class="slide" data-section="Browsing">
+    <div class="kicker" data-anim>Browsing · Selección de tienda favorita <span class="chip cambio">Cambio</span></div>
+    <h2 data-anim>Tienda favorita y fecha de entrega</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">🏬</span>¿Para qué sirve?</h3>
+        <ul>
+          <li>La <b>“Tienda Favorita”</b> es la referencia para calcular la <b>Fecha Estimada de Entrega (FEE)</b> de los productos.</li>
+          <li>Incluye dos tipos de entrega: <b>Fecha Normal</b> y <b>Fecha Flash</b>.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">🔁</span>Efecto del cambio</h3>
+        <ul>
+          <li>Al cambiarla, afecta automáticamente el perfil del cliente en <b>Liverpool</b> y <b>todos los multisitios</b>.</li>
+          <li><b>No afecta a Suburbia.</b></li>
+        </ul>
+      </div>
+      <div class="card teal" data-anim style="grid-column:1/-1">
+        <h3><span class="ico">📍</span>Cómo se cambia ahora</h3>
+        <ul>
+          <li>Directo en el <b>encabezado del e‑commerce</b> (“Mi tienda”), con un modal para buscar por <b>C.P., ciudad, tienda o estado</b>, o con <b>“Buscar por mi ubicación actual”</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 · HEADER Y OTROS SITIOS -->
+  <section class="slide" data-section="Browsing">
+    <div class="kicker" data-anim>Browsing · Header y Otros sitios <span class="chip cambio">Cambio</span></div>
+    <h2 data-anim>Un header optimizado para el agente</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">📐</span>Header simplificado</h3>
+        <ul>
+          <li><b>Connect:</b> Mi tienda · Otros sitios · Mesa de regalos.</li>
+          <li><b>E‑commerce:</b> incluye además Servicios y Mi crédito.</li>
+          <li>El header de Connect está <b>optimizado para la operativa diaria del agente</b>.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">🌐</span>Otros sitios</h3>
+        <ul>
+          <li>El cambio de tienda digital se hace con la opción <b>“Otros Sitios”</b>, que despliega el catálogo disponible.</li>
+          <li>Solo se muestran las tiendas relevantes: <b>Liverpool y Suburbia</b> — se eliminan los <b>multisitios</b> que no se utilizan.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="miniquote" data-anim>🎯 Menos opciones irrelevantes = selección más rápida y menos errores en la operación.</div>
+  </section>
+
+  <!-- 16 · PLP -->
+  <section class="slide" data-section="Browsing">
+    <div class="kicker" data-anim>Browsing · PLP (Product List Page) <span class="chip cambio">Cambio</span></div>
+    <h2 data-anim>Listado de productos como en e‑commerce</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card amber" data-anim>
+        <h3><span class="ico">✂️</span>Cambios realizados</h3>
+        <ul>
+          <li><b>Se eliminan las tabs:</b> Agregar producto por SKU · Ver producto · Página del vendedor · Lista de precios del vendedor.</li>
+          <li>Los <b>filtros estáticos y dinámicos</b> del PLP son <b>los mismos que aparecen en e‑commerce</b>.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">🧩</span>Elementos del PLP</h3>
+        <ul>
+          <li><b>Total de resultados</b> y <b>selector de ordenamiento</b>.</li>
+          <li><b>Colores disponibles</b> y símbolo de más variantes.</li>
+          <li>Banderas: <b>azul = promoción</b>, <b>gris = atributo</b>; indicador de visibilidad pagada (“Patrocinado”).</li>
+          <li>Marca, nombre, <b>calificación y número de reseñas</b>.</li>
+          <li><b>Opciones de entrega</b> del producto (Recibe mañana · Recoge en 2 hrs).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 · PDP CAMBIOS -->
+  <section class="slide" data-section="Browsing">
+    <div class="kicker" data-anim>Browsing · PDP (Product Detail Page) <span class="chip cambio">Cambio</span></div>
+    <h2 data-anim>Detalle de producto renovado</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card amber" data-anim>
+        <h3><span class="ico">🔄</span>Cambios clave</h3>
+        <ul>
+          <li>Los agentes ahora <b>ven las promociones</b> directamente en el PDP del e‑commerce.</li>
+          <li>Se elimina la visualización directa del stock: ahora es <b>“Ver disponibilidad en tienda”</b>.</li>
+          <li><b>“Recoger en tienda” es ahora “Click & Collect”.</b></li>
+        </ul>
+      </div>
+      <div class="card teal" data-anim>
+        <h3><span class="ico">🏪</span>Flujo: Ver disponibilidad en tienda <span class="chip new">New</span></h3>
+        <ul>
+          <li><b>1.</b> Clic en “Ver disponibilidad en tienda” en el PDP.</li>
+          <li><b>2.</b> Se abre un modal con los <b>estados de la República</b>; se elige el estado a consultar.</li>
+          <li><b>3.</b> Se muestran las <b>tiendas y piezas disponibles</b> en el estado seleccionado.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="miniquote" data-anim>⚠️ <b>Nota:</b> aquí solo se puede consultar el inventario de <b>mercaderías</b>, no de <b>marketplace</b>. El inventario puede variar entre la consulta y el momento de concluir la compra.</div>
+  </section>
+
+  <!-- 18 · PDP ELEMENTOS -->
+  <section class="slide" data-section="Browsing">
+    <div class="kicker" data-anim>Browsing · PDP · Elementos y secciones <span class="chip new">New</span></div>
+    <h2 data-anim>Todo lo que vive en el PDP</h2>
+    <div class="grid cols-3" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">🧭</span>Información</h3>
+        <ul>
+          <li><b>Breadcrumb</b> navegable, imágenes, wishlist y compartir.</li>
+          <li><b>SKU, marca, nombre</b> y calificación.</li>
+          <li>Precio con <b>descuento (rojo)</b> y real (gris).</li>
+          <li><b>Promociones</b> y meses sin intereses.</li>
+          <li>Selector de <b>variantes, tallas y cantidad</b> + guía de tallas.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">🚚</span>Compra</h3>
+        <ul>
+          <li>Método de envío: <b>Recibe a domicilio</b> o <b>Click & Collect</b>.</li>
+          <li>Botón <b>“Comprar ahora”</b> → inicia One Page Check Out.</li>
+          <li><b>“Agregar a mi bolsa”</b> (carrito).</li>
+          <li><b>“Vendido por”</b> — seller de marketplace.</li>
+          <li>Detalles, características y <b>Garantía Liverpool</b>.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">🤝</span>Secciones extra</h3>
+        <ul>
+          <li><b>Comprados juntos:</b> selecciona recomendados y agrégalos a Mi Bolsa.</li>
+          <li><b>Ofertas y promociones</b> por tarjeta.</li>
+          <li><b>Opiniones del artículo</b> con filtros por calificación.</li>
+          <li><b>Artículos similares:</b> con 5+ en inventario, sin vendidos en los últimos 30 días y que no estén ya en “Mi Bolsa”.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 19 · DIVIDER CHECKOUT -->
+  <section class="slide divider" data-section="Check Out">
+    <div class="idx" data-anim>Módulo 03</div>
+    <div class="halo" data-anim><div class="ring"></div><div class="emoji">🛒</div></div>
+    <h2 data-anim>Check Out</h2>
+    <p class="lead" data-anim>Mi Bolsa, compra en una sola página, direcciones, tarjetas con IVR y Thank You Page.</p>
+  </section>
+
+  <!-- 20 · MI BOLSA -->
+  <section class="slide" data-section="Check Out">
+    <div class="kicker" data-anim>Check Out · Mi Bolsa</div>
+    <h2 data-anim>Del carrito a <em>Mi Bolsa</em></h2>
+    <div class="flow" style="max-width:940px; margin-top:4px">
+      <div class="flow-step" data-anim><div class="n">1</div><p>El <b>acceso al carrito de compra</b> ahora se muestra en la versión e‑commerce para asesores como <b>“Mi Bolsa”</b>, desde el header.</p></div>
+      <div class="flow-step" data-anim><div class="n">2</div><p><b>Se elimina la opción “Cambiar Cliente”</b> dentro del carrito.</p></div>
+      <div class="flow-step" data-anim><div class="n">3</div><p>Los <b>cupones ahora se agregan en el One Page Checkout</b>, en el resumen de compra.</p></div>
+    </div>
+    <div class="miniquote" data-anim>👜 En Mi Bolsa el asesor ve producto, regalo con compra, cantidad, totales y acciones: <b>Comprar</b>, comprar para mesa de regalos, mover a wishlist o eliminar.</div>
+  </section>
+
+  <!-- 21 · ONE PAGE CHECKOUT -->
+  <section class="slide" data-section="Check Out">
+    <div class="kicker" data-anim>Check Out · Cambios</div>
+    <h2 data-anim>One Page Check Out</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">📄</span>Todo en una página</h3>
+        <ul>
+          <li>El Check Out tiene <b>todos los pasos de la compra en una sola página</b>: entrega, forma de pago y artículos.</li>
+          <li>Para entrega a domicilio, la <b>dirección predeterminada del cliente se precarga</b>.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">📞</span>Pago seguro con IVR</h3>
+        <ul>
+          <li>En una sola vista se puede <b>agregar o cambiar el método de pago</b>.</li>
+          <li>Botón <b>“Iniciar IVR”</b>: el cliente ingresa los datos de su tarjeta de forma segura.</li>
+          <li>Además del resumen, se ve <b>cuánto abono se realizará por la promoción</b> del producto.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="miniquote" data-anim>🧾 Estructura del One Page Check Out: <b>1) Entrega · 2) Forma de pago · 3) Artículos y promociones</b> + resumen de compra con cupones.</div>
+  </section>
+
+  <!-- 22 · DIRECCIONES Y TARJETAS LOGIN -->
+  <section class="slide" data-section="Check Out">
+    <div class="kicker" data-anim>Check Out · Usuario con login <span class="chip cambio">Cambio</span></div>
+    <h2 data-anim>Direcciones y tarjetas del cliente</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">🏠</span>Alta de direcciones</h3>
+        <ul>
+          <li>Clic en <b>“Cambiar”</b> → <b>“Agregar dirección”</b> abre el formulario (obligatorios con asterisco rojo).</li>
+          <li>Destinatario: nombre, segundo nombre, apellidos (máx. 100 caracteres, solo letras).</li>
+          <li><b>C.P. validado</b>: pre‑llena Estado y Municipio; “No sé mi código postal” los habilita manualmente; la colonia se carga según el C.P.</li>
+          <li>Calle, números (máx. 10), edificio, referencias, <b>2 teléfonos a 10 dígitos</b>.</li>
+          <li>Se puede marcar como <b>predeterminada</b>; al guardar queda seleccionada para la venta en curso.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">💳</span>Alta · cambio · edición de tarjetas</h3>
+        <ul>
+          <li>Desde forma de pago: <b>“Cambiar” → “Agregar tarjeta”</b>.</li>
+          <li><b>Alias</b> (máx. 20), nombre del titular (interruptor para autocompletar), <b>predeterminada</b> y dirección de facturación (existente o nueva).</li>
+          <li><b>Cambio:</b> seleccionar tarjeta → Continuar → alerta de éxito → <b>IVR para el CVV</b>.</li>
+          <li><b>Edición</b> (menú ⋮ → “Editar tarjeta”): alias, titular, <b>CVV y vencimiento vía IVR</b>, dirección de facturación.</li>
+          <li>Pantalla “<b>Esperando datos del cliente…</b>” mientras el IVR valida; al final, mensaje de confirmación.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 23 · GUEST -->
+  <section class="slide" data-section="Check Out">
+    <div class="kicker" data-anim>Check Out · Usuario Guest <span class="chip cambio">Cambio</span></div>
+    <h2 data-anim>Venta a clientes sin cuenta</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">🚚</span>Entrega</h3>
+        <ul>
+          <li><b>Envío a domicilio:</b> “Agregar dirección” → formulario → “Guardar y seleccionar dirección” → alerta de éxito y FEE actualizada.</li>
+          <li><b>Click & Collect:</b> modal de tienda → “Agregar tienda” → buscar por <b>C.P., estado o tienda</b> (o ubicación actual) → elegir <b>módulo en tienda o recoge en tu auto</b>.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">🧾</span>Contacto y pago</h3>
+        <ul>
+          <li><b>Información de contacto</b> (remitente): nombre completo, correo y celular → “Guardar”.</li>
+          <li><b>Tarjeta:</b> alias, tipo de tarjeta, predeterminada y dirección asociada → “Guardar y seleccionar tarjeta”.</li>
+          <li><b>Iniciar IVR</b> para validar el CVV; pantalla de carga y <b>mensaje de éxito</b>: la tarjeta queda lista.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 24 · PROMOCIONES -->
+  <section class="slide" data-section="Check Out">
+    <div class="kicker" data-anim>Check Out · Selección de promociones <span class="chip cambio">Cambio</span></div>
+    <h2 data-anim>Elegir la mejor promoción</h2>
+    <div class="flow" style="max-width:940px; margin-top:4px">
+      <div class="flow-step" data-anim><div class="n">1</div><p><b>Ver opciones:</b> clic en <b>“Elige una promoción”</b> para desplegar la lista de ofertas disponibles según el método de pago (pago único, MSI, abonos a monedero…).</p></div>
+      <div class="flow-step" data-anim><div class="n">2</div><p><b>Elegir promoción:</b> se selecciona la promoción disponible para el producto en la ventana emergente.</p></div>
+      <div class="flow-step" data-anim><div class="n">3</div><p><b>Finalizar compra:</b> con la nueva promoción aplicada, se procede al pago.</p></div>
+    </div>
+    <div class="miniquote" data-anim>💡 <b>Nota:</b> para cliente nuevo o guest se <b>preselecciona la mejor promoción</b>; cuando no hay promociones, se preselecciona <b>“Pago Único”</b>.</div>
+  </section>
+
+  <!-- 25 · THANK YOU PAGE -->
+  <section class="slide" data-section="Check Out">
+    <div class="kicker" data-anim>Check Out · Thank You Page <span class="chip cambio">Cambio</span></div>
+    <h2 data-anim>Cierre de compra con trazabilidad</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card amber" data-anim>
+        <h3><span class="ico">🔁</span>Cambios</h3>
+        <ul>
+          <li><b>No. de Orden → No. de Pedido:</b> se unifica el identificador de las compras (rastrea los documentos logísticos).</li>
+          <li>La <b>dirección de facturación ya no se visualiza</b> en la Thank You Page.</li>
+          <li>El <b>código de facturación</b> ahora aparece en el detalle de la compra.</li>
+        </ul>
+      </div>
+      <div class="card teal" data-anim>
+        <h3><span class="ico">🆕</span>Nuevas funcionalidades</h3>
+        <ul>
+          <li><b>Alerta de cierre de folio</b> post‑venta (“El folio se ha marcado como cerrado”).</li>
+          <li><b>Acceso directo “Finalizar atención”</b> que regresa al asesor al Home de Connect.</li>
+          <li>Resumen: productos con FEE, total, método de pago y entrega.</li>
+          <li>Botones <b>“Continuar comprando”</b> (atender más en el mismo u otro folio) e <b>“Ir a Mis Compras”</b>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 26 · DIVIDER FOLIOS -->
+  <section class="slide divider" data-section="Gestión de Folios">
+    <div class="idx" data-anim>Módulo 04</div>
+    <div class="halo" data-anim><div class="ring"></div><div class="emoji">📁</div></div>
+    <h2 data-anim>Gestión de Folios</h2>
+    <p class="lead" data-anim>Consulta atenciones registradas y retómalas para finalizar la venta con el cliente.</p>
+  </section>
+
+  <!-- 27 · FOLIOS BÚSQUEDA -->
+  <section class="slide" data-section="Gestión de Folios">
+    <div class="kicker" data-anim>Gestión de Folios · Consulta <span class="chip new">New</span></div>
+    <h2 data-anim>Buscar y consultar folios</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">🔎</span>Campos de búsqueda</h3>
+        <ul>
+          <li><b>Folio</b> (máx. 8 caracteres, solo números) · <b>No. de pedido</b> · <b>Fecha de creación</b>.</li>
+          <li><b>Correo del cliente</b> (formato válido, máx. 100) · Nombre y apellidos (solo letras y acentos, máx. 100).</li>
+          <li>Basta <b>un campo</b> para buscar; con “Enter” o “Buscar” los resultados aparecen de inmediato.</li>
+          <li>Se pueden consultar folios de <b>Suburbia y Liverpool</b>.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">📊</span>Resultados</h3>
+        <ul>
+          <li>La tabla muestra <b>los folios creados recientemente</b> aunque no se haga ninguna búsqueda.</li>
+          <li>Columnas: folio, cliente, correo, fecha de creación y <b>estado</b> (Abierto / Cerrado) con acción “Retomar folio”.</li>
+          <li><b>Se elimina</b> la sección “Paneles Disponibles”.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 28 · DETALLE DE FOLIO -->
+  <section class="slide" data-section="Gestión de Folios">
+    <div class="kicker" data-anim>Gestión de Folios · Detalle de un folio <span class="chip new">New</span></div>
+    <h2 data-anim>El expediente completo de cada atención</h2>
+    <div class="grid cols-3" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">🪪</span>Encabezado</h3>
+        <ul>
+          <li><b>Número de folio</b>, cliente, <b>estado</b> (Abierto · Activo · Cerrado), fechas de creación/modificación y <b>tienda</b> de origen.</li>
+          <li><b>Retomar folio:</b> redirecciona a “Mi Bolsa” y carga el último carrito armado.</li>
+          <li><b>Cerrar folio:</b> finaliza el trabajo — ya no se podrá retomar; pide confirmación y muestra alerta de éxito.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">🗂️</span>Pestañas</h3>
+        <ul>
+          <li><b>Artículos:</b> imagen, atributos, precio unitario (original tachado y descuento en rojo), cantidad y total por artículo.</li>
+          <li><b>Notas:</b> “Agregar nueva nota” (máx. 5000 caracteres); solo el <b>propietario</b> puede editarla.</li>
+          <li><b>Actividad:</b> historial completo con filtros — auditoría del sistema (Connect) y del usuario (agente).</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">✅</span>Folio cerrado</h3>
+        <ul>
+          <li>Estado: <b>Cerrado</b>.</li>
+          <li><b>Números de pedido</b> asociados al folio.</li>
+          <li>Para productos digitales, las <b>referencias digitales</b>.</li>
+          <li>Opción <b>“Ver detalle de compra”</b> que redirige a Mis Compras.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 29 · CICLO DEL FOLIO -->
+  <section class="slide" data-section="Gestión de Folios">
+    <div class="kicker" data-anim>Gestión de Folios · Estatus de un folio <span class="chip new">New</span></div>
+    <h2 data-anim>Ciclo de vida del folio</h2>
+    <div class="cycle">
+      <div class="state st-start" data-anim>🚦 Inicio de Atención</div>
+      <div class="arr" data-anim>↓</div>
+      <div class="cycle-row" data-anim>
+        <div class="state st-open">📂 Activo / Abierto</div>
+        <div class="arrow-lbl">Agente deja de atender →<br>← Agente retoma la atención</div>
+        <div class="state st-idle">😴 Inactivo</div>
+      </div>
+      <div class="cycle-row" data-anim>
+        <div class="arrow-lbl">Cierre manual o<br>venta exitosa ↓</div>
+        <div style="width:120px"></div>
+        <div class="arrow-lbl">Expiran las<br>48 horas ↓</div>
+      </div>
+      <div class="state st-closed" data-anim>🔒 Cerrado</div>
+    </div>
+    <div class="miniquote" data-anim>⏱️ Un folio se cierra <b>automáticamente si permanece inactivo por más de 48 horas</b>. Una vez cerrado, no se pueden editar productos, notas ni realizar acciones adicionales.</div>
+  </section>
+
+  <!-- 30 · DIVIDER PANEL -->
+  <section class="slide divider" data-section="Panel del Agente">
+    <div class="idx" data-anim>Módulo 05</div>
+    <div class="halo" data-anim><div class="ring"></div><div class="emoji">🎧</div></div>
+    <h2 data-anim>Panel del Agente</h2>
+    <p class="lead" data-anim>Un panel flotante que acompaña al asesor durante toda la atención al cliente.</p>
+  </section>
+
+  <!-- 31 · PANEL DEL AGENTE -->
+  <section class="slide" data-section="Panel del Agente">
+    <div class="kicker" data-anim>Panel del Agente <span class="chip new">New</span></div>
+    <h2 data-anim>Todo a la mano durante la atención</h2>
+    <div class="grid cols-3" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">👤</span>Cliente</h3>
+        <ul>
+          <li>El agente despliega el <b>“Panel del agente”</b> desde el e‑commerce; lo acompaña <b>toda la atención</b>.</li>
+          <li>Acceso a la <b>información básica del cliente</b>: nombre, correo, fecha de nacimiento, sexo, registro.</li>
+          <li><b>“Finalizar atención”</b> + confirmación para regresar al Home de Connect.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">📁</span>Folios</h3>
+        <ul>
+          <li>Muestra el <b>folio de la atención en curso</b> con su estatus.</li>
+          <li>En la pestaña “Folios”, se elige un folio del <b>historial del cliente</b>.</li>
+          <li>Se ve el <b>detalle con productos</b> y la opción de <b>retomar folio</b>.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">📝</span>Notas</h3>
+        <ul>
+          <li>Desde la pestaña “Notas”, botón <b>“Nueva nota”</b>.</li>
+          <li>El agente <b>redacta y guarda</b> el apunte para añadirlo al historial del folio.</li>
+          <li>Las notas muestran <b>autor y fecha</b>; solo el propietario puede editarlas.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 32 · DIVIDER SEGUIMIENTO -->
+  <section class="slide divider" data-section="Seguimiento de Pedido">
+    <div class="idx" data-anim>Módulo 06</div>
+    <div class="halo" data-anim><div class="ring"></div><div class="emoji">🚚</div></div>
+    <h2 data-anim>Seguimiento de Pedido</h2>
+    <p class="lead" data-anim>Mis Compras: trazabilidad, cancelaciones y reembolsos sin salir de la vista del cliente.</p>
+  </section>
+
+  <!-- 33 · MIS COMPRAS -->
+  <section class="slide" data-section="Seguimiento de Pedido">
+    <div class="kicker" data-anim>Seguimiento de Pedido · Mis Compras <span class="chip new">New</span></div>
+    <h2 data-anim>Consultar compras del cliente</h2>
+    <div class="grid cols-2" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">🧭</span>Acceso y búsqueda</h3>
+        <ul>
+          <li>Con Impersonation: clic en el <b>perfil del cliente → “Mis compras”</b>; se listan de la más nueva a la más antigua.</li>
+          <li>Búsqueda por <b>número de pedido</b> (visible en el ticket digital) o <b>nombre del producto</b>.</li>
+          <li><b>Filtros:</b> estado (en curso, cancelados, devueltos), fecha (últimos 4 años), tipo de compra (internet, tienda, descarga digital, con servicio) y tipo de entrega (domicilio, Click&Collect, mesa de regalos).</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">📍</span>Trackbar y acciones</h3>
+        <ul>
+          <li>Trackbar con <b>rango de fecha de entrega</b> (según C.P.), estados del pedido comunicados por <b>OMS</b> y alias de la dirección: <b>Confirmado → Preparando → En camino → Entregado</b>.</li>
+          <li>Botones <b>“Ver seguimiento de pedido”</b> y <b>“Ver detalle de compra”</b>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="miniquote" data-anim>🗄️ El <b>historial se mantiene intacto</b>: las compras de ATG siguen visibles tras la transición a Commerce Tools. Sistemas consultados: <b>ATG · Commerce Tools · CDP · OMS · SOMS</b>.</div>
+  </section>
+
+  <!-- 34 · DETALLE Y REEMBOLSOS -->
+  <section class="slide" data-section="Seguimiento de Pedido">
+    <div class="kicker" data-anim>Seguimiento de Pedido · Detalle, cancelaciones y reembolsos <span class="chip cambio">Cambio</span></div>
+    <h2 data-anim>Seguimiento de punta a punta</h2>
+    <div class="grid cols-3" style="margin-top:2px">
+      <div class="card" data-anim>
+        <h3><span class="ico">🔍</span>Seguimiento y detalle</h3>
+        <ul>
+          <li><b>Seguimiento:</b> estado del envío, dirección y resumen de artículos; el <b>número de pedido se puede copiar</b> con un icono.</li>
+          <li><b>Detalle:</b> desglose de artículos, pago, <b>código de facturación copiable</b>, acceso al portal de facturación y <b>asistencia por WhatsApp</b> (heredado de CMS).</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">↩️</span>Compra cancelada</h3>
+        <ul>
+          <li>Solo muestra <b>“Ver detalle de compra”</b> con leyenda <b>“Cancelado”</b> y fecha de cancelación.</li>
+          <li><b>“Descargar detalle de reembolso”</b>: genera un PDF de la pantalla.</li>
+          <li><b>“Ver estatus de reembolso”</b>: motivo y estado del reembolso.</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <h3><span class="ico">💰</span>Reembolso y Guest</h3>
+        <ul>
+          <li>Resumen calculado por piezas; el reembolso se hace <b>solo por el monto pagado</b>.</li>
+          <li>Para tarjetas <b>Liverpool el reembolso es inmediato</b>; en otras instituciones depende de cada banco.</li>
+          <li><b>Guest:</b> menú “Iniciar sesión → Mis compras” y búsqueda con el <b>número de pedido</b> para ver la línea de tiempo completa.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 35 · GRACIAS -->
+  <section class="slide thanks" data-section="Cierre">
+    <h1 data-anim>¡Gracias!</h1>
+    <p class="lead" data-anim style="font-size:20px">Manual de Capacitación <b style="color:var(--pink)">Connect</b> · Ventas por Teléfono</p>
+    <div class="meta" data-anim style="display:flex; gap:12px; margin-top:26px">
+      <span class="pill on">El Puerto de Liverpool</span>
+      <span class="pill">Producto Digital · Octubre 2025</span>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-left"><span id="sectionTag">Inicio</span></div>
+    <div class="hud-right">
+      <span id="counter">1 / 35</span>
+      <button class="navbtn" id="btnPrev" title="Anterior (←)">←</button>
+      <button class="navbtn" id="btnNext" title="Siguiente (→)">→</button>
+      <button class="navbtn" id="btnFS" title="Pantalla completa (F)">⛶</button>
+      <button class="navbtn" id="btnHelp" title="Ayuda (?)">?</button>
+    </div>
+  </div>
+  <div id="progressTrack"><div id="progressBar"></div></div>
+
+  <!-- Ayuda -->
+  <div id="help">
+    <div class="help-card">
+      <h3>Atajos de teclado</h3>
+      <div class="krow"><span>Diapositiva siguiente</span><span class="keys"><kbd>→</kbd><kbd>Espacio</kbd><kbd>PgDn</kbd></span></div>
+      <div class="krow"><span>Diapositiva anterior</span><span class="keys"><kbd>←</kbd><kbd>PgUp</kbd></span></div>
+      <div class="krow"><span>Primera / última</span><span class="keys"><kbd>Home</kbd><kbd>End</kbd></span></div>
+      <div class="krow"><span>Pantalla completa</span><span class="keys"><kbd>F</kbd></span></div>
+      <div class="krow"><span>Ayuda</span><span class="keys"><kbd>?</kbd></span></div>
+      <div class="krow"><span>Cerrar ayuda</span><span class="keys"><kbd>Esc</kbd></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* Fallback si GSAP no carga (sin red): mostrar todo sin animación */
+  var hasGsap = typeof window.gsap !== 'undefined';
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var current = -1;
+
+  var counter = document.getElementById('counter');
+  var sectionTag = document.getElementById('sectionTag');
+  var progressBar = document.getElementById('progressBar');
+  var stage = document.getElementById('stage');
+  var help = document.getElementById('help');
+
+  /* ── Escalado 16:9 ── */
+  function fit(){
+    var s = Math.min(window.innerWidth/1300, window.innerHeight/740);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  /* ── Fondos vivos ── */
+  if (hasGsap){
+    gsap.to('#blob1', { x:-60, y:50,  duration:9,  yoyo:true, repeat:-1, ease:'sine.inOut' });
+    gsap.to('#blob2', { x:70,  y:-40, duration:11, yoyo:true, repeat:-1, ease:'sine.inOut' });
+    gsap.to('#blob3', { x:-50, y:-60, duration:8,  yoyo:true, repeat:-1, ease:'sine.inOut' });
+  }
+
+  function animateIn(slide){
+    var els = slide.querySelectorAll('[data-anim]');
+    if (!hasGsap){ return; }
+    gsap.killTweensOf(els);
+    gsap.set(els, { opacity:0, y:34, scale:0.985 });
+    gsap.to(els, {
+      opacity:1, y:0, scale:1,
+      duration:0.65, stagger: Math.min(0.09, 0.8 / Math.max(els.length, 1)),
+      ease:'power3.out', delay:0.08,
+      clearProps:'transform'
+    });
+
+    /* Detalles vivos por tipo de slide */
+    var ring = slide.querySelector('.halo .ring');
+    if (ring){
+      gsap.fromTo(ring, {rotation:0},{ rotation:360, duration:24, repeat:-1, ease:'none', transformOrigin:'50% 50%' });
+    }
+    var halo = slide.querySelector('.halo');
+    if (halo){
+      gsap.fromTo(halo, { scale:0.6, opacity:0 }, { scale:1, opacity:1, duration:0.8, ease:'back.out(1.6)' });
+      gsap.to(halo, { y:-10, duration:2.6, yoyo:true, repeat:-1, ease:'sine.inOut', delay:0.9 });
+    }
+    slide.querySelectorAll('.orb').forEach(function(orb, i){
+      gsap.to(orb, { y: (i%2? -16:14), x:(i%2? 10:-8), duration:2.2 + i*0.5, yoyo:true, repeat:-1, ease:'sine.inOut' });
+    });
+    var d1 = slide.querySelector('.d1');
+    if (d1){ gsap.to(d1, { rotation:360, duration:40, repeat:-1, ease:'none', transformOrigin:'50% 50%' }); }
+
+    /* Confetti en gracias */
+    if (slide.classList.contains('thanks')){ burstConfetti(slide); }
+  }
+
+  function burstConfetti(slide){
+    var colors = ['#E4007C','#FF2E9A','#6B2E68','#009E97','#E88A00','#F9D0E7'];
+    for (var i=0;i<26;i++){
+      var c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.background = colors[i % colors.length];
+      c.style.left = (10 + Math.random()*80) + '%';
+      c.style.top = '-4%';
+      slide.appendChild(c);
+      gsap.set(c, { opacity:1, rotation: Math.random()*180 });
+      gsap.to(c, {
+        y: 760 + Math.random()*80,
+        x: (Math.random()-0.5)*220,
+        rotation: 360 + Math.random()*720,
+        duration: 2.6 + Math.random()*2,
+        delay: Math.random()*0.9,
+        ease:'power1.in',
+        opacity:0,
+        onComplete: function(el){ el.remove(); },
+        onCompleteParams:[c]
+      });
+    }
+  }
+
+  function goTo(idx, dir){
+    if (idx < 0 || idx >= total || idx === current) return;
+    var prev = current >= 0 ? slides[current] : null;
+    var next = slides[idx];
+    current = idx;
+    updateHud();
+
+    if (!hasGsap){
+      if (prev) prev.classList.remove('active');
+      next.classList.add('active');
+      return;
+    }
+    dir = dir || 1;
+
+    /* Navegación interrumpible: si hay una transición en curso, se corta y
+       se oculta cualquier otra diapositiva que siga visible. */
+    slides.forEach(function(s){
+      if (s !== next){
+        gsap.killTweensOf(s);
+        s.classList.remove('active');
+        gsap.set(s, { clearProps:'all' });
+      }
+    });
+
+    next.classList.add('active');
+    gsap.killTweensOf(next);
+    gsap.fromTo(next, { opacity:0, x:60*dir }, {
+      opacity:1, x:0, duration:0.4, ease:'power3.out',
+      onComplete: function(){ gsap.set(next, { clearProps:'transform,opacity' }); }
+    });
+    animateIn(next);
+  }
+
+  function updateHud(){
+    counter.textContent = (current+1) + ' / ' + total;
+    sectionTag.textContent = slides[current].getAttribute('data-section') || '';
+    var pct = ((current+1)/total)*100;
+    if (hasGsap){ gsap.to(progressBar, { width: pct + '%', duration:0.5, ease:'power2.out' }); }
+    else { progressBar.style.width = pct + '%'; }
+  }
+
+  function nextSlide(){ goTo(current+1, 1); }
+  function prevSlide(){ goTo(current-1, -1); }
+
+  /* ── Teclado ── */
+  document.addEventListener('keydown', function(e){
+    if (help.classList.contains('open')){
+      if (e.key === 'Escape' || e.key === '?'){ help.classList.remove('open'); }
+      return;
+    }
+    switch (e.key){
+      case 'ArrowRight': case ' ': case 'PageDown': e.preventDefault(); nextSlide(); break;
+      case 'ArrowLeft':  case 'PageUp':            e.preventDefault(); prevSlide(); break;
+      case 'ArrowDown':  e.preventDefault(); nextSlide(); break;
+      case 'ArrowUp':    e.preventDefault(); prevSlide(); break;
+      case 'Home': e.preventDefault(); goTo(0, -1); break;
+      case 'End':  e.preventDefault(); goTo(total-1, 1); break;
+      case 'f': case 'F': toggleFullscreen(); break;
+      case '?': help.classList.add('open'); break;
+    }
+  });
+
+  /* ── Pantalla completa ── */
+  function toggleFullscreen(){
+    if (!document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(function(){});
+    } else {
+      document.exitFullscreen();
+    }
+  }
+  document.addEventListener('fullscreenchange', fit);
+
+  /* ── Botones ── */
+  document.getElementById('btnNext').addEventListener('click', nextSlide);
+  document.getElementById('btnPrev').addEventListener('click', prevSlide);
+  document.getElementById('btnFS').addEventListener('click', toggleFullscreen);
+  document.getElementById('btnHelp').addEventListener('click', function(){ help.classList.toggle('open'); });
+  help.addEventListener('click', function(e){ if (e.target === help) help.classList.remove('open'); });
+
+  /* ── Táctil (swipe) ── */
+  var touchX = null;
+  stage.addEventListener('touchstart', function(e){ touchX = e.touches[0].clientX; }, {passive:true});
+  stage.addEventListener('touchend', function(e){
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50){ dx < 0 ? nextSlide() : prevSlide(); }
+    touchX = null;
+  }, {passive:true});
+
+  goTo(0, 1);
+})();
+</script>
+</body>
+</html>
